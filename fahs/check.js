@@ -71,7 +71,7 @@ $("login-form").onsubmit = async (e) => {
       const h = await pinHash(pin, salt.salt, salt.rounds || 150000);
       const r = await call("check_page", { p_hash: h, p_code: "" });
       if (r.locked) $("login-msg").textContent = LOCKED;
-      else if (!r.ok) $("login-msg").textContent = "الباسورد غير صحيح. اتأكد إنه باسورد الفحص، مش رقم فتح المتابعة.";
+      else if (!r.ok) $("login-msg").textContent = "الباسورد غير صحيح.";
       else {
         hash = h;
         page = null;
@@ -184,6 +184,4 @@ $("install").onclick = async () => {
   $("install").hidden = true;
   await ask.prompt();
 };
-const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-$("iphone").hidden = installed || !apple;
 navigator.serviceWorker?.register("sw.js").catch(() => {});
