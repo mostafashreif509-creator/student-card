@@ -15,7 +15,7 @@ input::placeholder { color: #8291a5; }
 .scene { position: fixed; inset: 0 0 auto; height: 100lvh; z-index: -1; overflow: hidden; background: #05070d; }
 .scene video { position: absolute; left: 0; top: 0; width: 66vw; height: 100%; -webkit-mask: linear-gradient(90deg, #000 88%, transparent 100%); mask: linear-gradient(90deg, #000 88%, transparent 100%); object-fit: cover; opacity: 0; transition: opacity .7s; }
 .scene #mark { position: absolute; top: 0; right: 0; width: 40vw; height: 100%; object-fit: cover; opacity: 0; transition: opacity .7s; -webkit-mask: linear-gradient(270deg, #000 60%, transparent 100%); mask: linear-gradient(270deg, #000 60%, transparent 100%); }
-.scene.is-on #mark { opacity: .11; }
+.scene.is-on #mark { opacity: .045; }
 .scene.is-on #intro { opacity: 1; }
 
 .home { min-height: 100%; display: flex; align-items: center; padding: 24px 7vw; }
