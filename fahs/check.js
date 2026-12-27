@@ -20,13 +20,13 @@ async function pinHash(pin, salt, rounds) {
   return Array.from(new Uint8Array(bits), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-// كود مكتوب، أو محتوى الكيو آر اللي على الكارت.
+// كود مكتوب، أو محتوى الكيو آر اللي على الكارت. الرمز المشفّر بيتفك على السيرفر بعد الباسورد بس.
 function readCode(text) {
   let t = String(text).trim().replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
   const link = /#c--([A-Za-z0-9]+)$/.exec(t);
   if (link) t = link[1];
   t = t.replace(/[\s-]/g, "").toUpperCase();
-  return /^[A-Z][0-9]{5}$/.test(t) ? t : "";
+  return /^([A-Z][0-9]{5}|FHS[0-9A-F]{28})$/.test(t) ? t : "";
 }
 
 function show(id) {
@@ -89,9 +89,10 @@ $("login-form").onsubmit = async (e) => {
 };
 
 async function open(text) {
-  const code = readCode(text), mine = ++turn;
+  let code = readCode(text);
+  const mine = ++turn, sealed = code.length > 6;
   if (!code) return note("الكود ده مش كود طالب. الكود حرف وبعده ٥ أرقام، زي A01001.", true);
-  $("code").value = code;
+  $("code").value = sealed ? "" : code;
   $("code").blur();
   note("بيجيب بيانات الطالب…");
   try {
@@ -99,7 +100,8 @@ async function open(text) {
     if (mine !== turn) return;
     if (r.locked) return note(LOCKED, true);
     if (!r.ok) return lock("الرقم السري اتغيّر من برنامج المتابعة. اكتب الرقم الجديد.");
-    if (!r.card || !r.rows) return note("مفيش طالب بالكود " + code + ". راجع الكود وجرّب تاني.", true);
+    if (!r.card || !r.rows) return note(sealed ? "الكيو آر ده مش بتاع كارت طالب." : "مفيش طالب بالكود " + code + ". راجع الكود وجرّب تاني.", true);
+    if (sealed) $("code").value = code = r.code;
     page = look;
     const frame = document.createElement("iframe");
     frame.title = "صفحة الطالب";
