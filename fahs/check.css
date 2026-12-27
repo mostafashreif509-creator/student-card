@@ -13,9 +13,9 @@ input::placeholder { color: #8291a5; }
 
 /* الفيديو واضح فوق، ونفسه باهت زي علامة مائية ورا اللوحات */
 .scene { position: fixed; inset: 0 0 auto; height: 100lvh; z-index: -1; overflow: hidden; background: #05070d; }
-.scene video { position: absolute; left: 0; top: 0; width: 66vw; height: 100%; -webkit-mask: linear-gradient(90deg, #000 74%, transparent 100%); mask: linear-gradient(90deg, #000 74%, transparent 100%); object-fit: cover; opacity: 0; transition: opacity .7s; }
+.scene video { position: absolute; left: 0; top: 0; width: 66vw; height: 100%; -webkit-mask: linear-gradient(90deg, #000 88%, transparent 100%); mask: linear-gradient(90deg, #000 88%, transparent 100%); object-fit: cover; opacity: 0; transition: opacity .7s; }
 .scene #mark { position: absolute; top: 0; right: 0; width: 40vw; height: 100%; object-fit: cover; opacity: 0; transition: opacity .7s; -webkit-mask: linear-gradient(270deg, #000 60%, transparent 100%); mask: linear-gradient(270deg, #000 60%, transparent 100%); }
-.scene.is-on #mark { opacity: .3; }
+.scene.is-on #mark { opacity: .11; }
 .scene.is-on #intro { opacity: 1; }
 
 .home { min-height: 100%; display: flex; align-items: center; padding: 24px 7vw; }
@@ -64,7 +64,7 @@ input::placeholder { color: #8291a5; }
 .camera button { position: absolute; left: 50%; bottom: calc(36px + env(safe-area-inset-bottom)); transform: translateX(-50%); min-height: 52px; padding: 0 36px; border: 0; border-radius: 6px; background: #fff; color: #10151b; font-weight: 700; }
 
 @media (max-width: 900px) {
-  .scene #intro { width: 100%; height: 48svh; -webkit-mask: linear-gradient(180deg, #000 88%, transparent 100%); mask: linear-gradient(180deg, #000 88%, transparent 100%); }
+  .scene #intro { width: 100%; height: 48svh; -webkit-mask: linear-gradient(180deg, #000 97%, transparent 100%); mask: linear-gradient(180deg, #000 97%, transparent 100%); }
   .scene #mark { top: 48svh; width: 100%; height: calc(100lvh - 48svh); -webkit-mask: linear-gradient(180deg, transparent 0, #000 12%); mask: linear-gradient(180deg, transparent 0, #000 12%); }
   .home { align-items: flex-start; justify-content: center; padding: calc(48svh + 20px) 18px calc(20px + env(safe-area-inset-bottom)); }
 }
