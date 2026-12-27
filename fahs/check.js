@@ -71,7 +71,7 @@ $("login-form").onsubmit = async (e) => {
       const h = await pinHash(pin, salt.salt, salt.rounds || 150000);
       const r = await call("check_page", { p_hash: h, p_code: "" });
       if (r.locked) $("login-msg").textContent = LOCKED;
-      else if (!r.ok) $("login-msg").textContent = "الرقم غير صحيح. اتأكد إنه رقم الكيو آر، مش رقم فتح المتابعة.";
+      else if (!r.ok) $("login-msg").textContent = "الباسورد غير صحيح. اتأكد إنه باسورد الفحص، مش رقم فتح المتابعة.";
       else {
         hash = h;
         page = null;
