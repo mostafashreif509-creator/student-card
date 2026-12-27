@@ -31,7 +31,9 @@ input::placeholder { color: #8291a5; }
 .scan svg { flex: none; padding: 9px; width: 62px; height: 62px; border-radius: 4px; background: #c8102e; }
 .scan b { display: block; font-size: 19px; }
 .scan small { font-size: 15px; color: #c3cedb; }
-.card .msg { min-height: 26px; margin: 12px 0 0; color: #ff9aa3; }
+.peek { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: #dbe3ec; cursor: pointer; }
+.peek input { width: 20px; height: 20px; min-height: 0; margin: 0; accent-color: #c8102e; }
+.card .msg { white-space: normal; min-height: 26px; margin: 12px 0 0; color: #ff9aa3; }
 .note { margin: 0; padding: 10px 14px; border-radius: 6px; background: rgba(9,13,20,.86); color: #dbe3ec; }
 .note:empty { display: none; }
 .note.bad { color: #ff9aa3; }

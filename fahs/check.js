@@ -71,11 +71,13 @@ $("login-form").onsubmit = async (e) => {
       const h = await pinHash(pin, salt.salt, salt.rounds || 150000);
       const r = await call("check_page", { p_hash: h, p_code: "" });
       if (r.locked) $("login-msg").textContent = LOCKED;
-      else if (!r.ok) $("login-msg").textContent = "الرقم السري غير صحيح.";
+      else if (!r.ok) $("login-msg").textContent = "الرقم غير صحيح. اتأكد إنه رقم الكيو آر، مش رقم فتح المتابعة.";
       else {
         hash = h;
         page = null;
         $("pin").value = "";
+        $("peek").checked = false;
+        $("pin").type = "password";
         note("");
         $("code").focus();
         awake();
@@ -111,6 +113,7 @@ async function open(text) {
 }
 window.checkFailed = () => note("صفحة الطالب ما فتحتش. جرّب تاني.", true);
 window.checkAwake = awake;
+$("peek").onchange = () => { $("pin").type = $("peek").checked ? "text" : "password"; };
 $("search").onsubmit = (e) => { e.preventDefault(); if ($("code").value.trim()) open($("code").value); };
 $("back").onclick = () => { note(""); $("code").value = ""; $("code").focus(); };
 for (const b of document.querySelectorAll("[data-lock]")) b.onclick = () => lock();
