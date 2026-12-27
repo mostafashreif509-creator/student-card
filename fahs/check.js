@@ -120,13 +120,21 @@ for (const b of document.querySelectorAll("[data-lock]")) b.onclick = () => lock
 const playScene = (on) => on ? $("intro").play().catch(() => {}) : $("intro").pause();
 // العلامة المائية بتترسم من نفس الفيديو اللي فوق
 const ink = $("mark").getContext("2d");
-let drawn = 0;
+let drawn = 0, drawing = false;
 function mark(t) {
-  if ($("intro").paused) return;
+  if ($("intro").paused) { drawing = false; return; }
   if (t - drawn > 45) { drawn = t; ink.drawImage($("intro"), 0, 0, 640, 360); }
   requestAnimationFrame(mark);
 }
-$("intro").onplaying = () => { $("scene").classList.add("is-on"); requestAnimationFrame(mark); };
+const startMark = () => { if (!drawing) { drawing = true; requestAnimationFrame(mark); } };
+$("intro").onplaying = startMark;
+// الفيديو ممكن يكون اشتغل قبل السطر ده، أو الموبايل يكون مانعه لحد أول لمسة: ساعتها الصورة الثابتة بتبان مكانه
+if (!$("intro").paused) startMark();
+const still = new Image();
+still.onload = () => { if (!drawing || !drawn) ink.drawImage(still, 0, 0, 640, 360); };
+still.src = "intro.jpg";
+document.addEventListener("pointerdown", () => { if ($("intro").paused && !$("scene").hidden) playScene(true); });
+playScene(true);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("scene").hidden) playScene(true); });
 
 // الكاميرا: الصورة بتتقري على الجهاز نفسه ومبتتبعتش لأي مكان.
@@ -194,3 +202,17 @@ $("install").onclick = async () => {
   await ask.prompt();
 };
 navigator.serviceWorker?.register("sw.js").catch(() => {});
+
+// كل ما البرنامج يتفتح أو يرجع للشاشة: لو فيه نسخة أحدث، شاشة الدخول بتتحدث لوحدها
+async function freshen() {
+  if (document.hidden || $("login").hidden || $("pin").value) return;
+  try {
+    const v = /data-v="(\d+)"/.exec(await (await fetch("./?t=" + Date.now(), { cache: "no-store" })).text())?.[1];
+    if (!v || v === document.documentElement.dataset.v || sessionStorage.getItem("fresh") === v) return;
+    if ($("login").hidden || $("pin").value) return;
+    sessionStorage.setItem("fresh", v);
+    location.reload();
+  } catch {}
+}
+document.addEventListener("visibilitychange", freshen);
+freshen();
