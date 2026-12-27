@@ -118,21 +118,24 @@ $("search").onsubmit = (e) => { e.preventDefault(); if ($("code").value.trim()) 
 $("back").onclick = () => { note(""); $("code").value = ""; $("code").focus(); };
 for (const b of document.querySelectorAll("[data-lock]")) b.onclick = () => lock();
 const playScene = (on) => on ? $("intro").play().catch(() => {}) : $("intro").pause();
-// العلامة المائية بتترسم من نفس الفيديو اللي فوق
-const ink = $("mark").getContext("2d");
-let drawn = 0, drawing = false;
-function mark(t) {
-  if ($("intro").paused) { drawing = false; return; }
-  if (t - drawn > 45) { drawn = t; ink.drawImage($("intro"), 0, 0, 640, 360); }
-  requestAnimationFrame(mark);
-}
-const startMark = () => { if (!drawing) { drawing = true; requestAnimationFrame(mark); } };
-$("intro").onplaying = startMark;
-// الفيديو ممكن يكون اشتغل قبل السطر ده، أو الموبايل يكون مانعه لحد أول لمسة: ساعتها الصورة الثابتة بتبان مكانه
-if (!$("intro").paused) startMark();
+// الخلفية: ألوان الفيديو نفسه بتكمّل على باقي الشاشة من غير خط فاصل
+function sceneBlend(host,get){let P=70,a=document.createElement("canvas"),k=document.createElement("canvas"),g=a.getContext("2d"),q=k.getContext("2d"),last=0,sp=[],still=matchMedia("(prefers-reduced-motion:reduce)").matches;a.className="bl-soft";k.className="bl-spark";host.append(a,k);
+let frame=t=>{if(!host.isConnected)return;requestAnimationFrame(frame);if(document.hidden||t-last<45)return;let dt=Math.min(120,t-last);last=t;let o=get();if(!o)return;let W=innerWidth,H=host.clientHeight||innerHeight,s=o.src,sw=s.videoWidth||s.naturalWidth||s.width,sh=s.videoHeight||s.naturalHeight||s.height,b=o.box;if(!sw||!b.width||!b.height)return;
+let cw=64,z=cw/(W+2*P),ch=Math.ceil((H+2*P)*z);if(a.width!==cw||a.height!==ch){a.width=cw;a.height=ch}
+let r=Math.max(b.width/sw,b.height/sh),vw=b.width/r,vh=b.height/r,sx=(sw-vw)/2,sy=(sh-vh)/2,cut=Math.min(vh,sh*(o.cut||1)-sy),dw=b.width,dh=cut*r,L=b.left+P,T=b.top+P;
+g.setTransform(1,0,0,1,0,0);g.fillStyle="#050b16";g.fillRect(0,0,cw,ch);
+try{for(let i=-2;i<3;i++)for(let j=-2;j<4;j++){let x=L+i*dw,y=T+j*dh;if(x>W+2*P||x+dw<0||y>H+2*P||y+dh<0)continue;let fx=i%2?-1:1,fy=j%2?-1:1;g.setTransform(fx*z,0,0,fy*z,(fx<0?x+dw:x)*z,(fy<0?y+dh:y)*z);g.drawImage(s,sx,sy,vw,cut,0,0,dw,dh)}}catch{return}
+g.setTransform(z,0,0,z,0,0);let dim=(x0,y0,x1,y1,x,y,w,h,e)=>{if(w<=0||h<=0)return;let c=g.createLinearGradient(x0,y0,x1,y1);c.addColorStop(0,`rgba(5,11,22,${e})`);c.addColorStop(.4,"rgba(5,11,22,.8)");c.addColorStop(1,"rgba(5,11,22,.9)");g.fillStyle=c;g.fillRect(x,y,w,h)},FW=W+2*P,FH=H+2*P,R=L+dw,B=T+dh,f=Math.max(220,H*.45);
+dim(0,B,0,B+f,0,B,FW,FH-B,.42);dim(0,T,0,T-f,0,0,FW,T,.3);dim(R,0,R+f,0,R,0,FW-R,FH,.3);dim(L,0,L-f,0,0,0,L,FH,.3);
+if(k.width!==W||k.height!==H){k.width=W;k.height=H}q.clearRect(0,0,W,H);if(still)return;let n=Math.min(46,Math.round(W*H/15e3));while(sp.length<n)sp.push({x:Math.random()*W,y:Math.random()*H,v:8+Math.random()*20,d:Math.random()*6.3,l:3+Math.random()*7,p:Math.random()*6.3});
+q.lineCap="round";for(let e of sp){e.d+=(Math.random()-.5)*.12;e.x+=Math.cos(e.d)*e.v*.5*dt/1e3;e.y-=e.v*dt/1e3;e.p+=dt/700;if(e.y<-12){e.y=H+10;e.x=Math.random()*W}if(e.x<-12)e.x=W+10;if(e.x>W+12)e.x=-10;q.strokeStyle=`rgba(255,205,105,${(.38+.3*Math.sin(e.p)).toFixed(2)})`;q.lineWidth=1.4;q.beginPath();q.moveTo(e.x,e.y);q.lineTo(e.x-Math.cos(e.d)*e.l*.6,e.y+e.l);q.stroke()}};requestAnimationFrame(frame)}
 const still = new Image();
-still.onload = () => { if (!drawing || !drawn) ink.drawImage(still, 0, 0, 640, 360); };
 still.src = "intro.jpg";
+sceneBlend($("blend"), () => {
+  if ($("scene").hidden) return null;
+  const v = $("intro"), src = v.readyState >= 2 && !(v.paused && !v.currentTime) ? v : still.complete && still.naturalWidth ? still : null;
+  return src && { src, box: v.getBoundingClientRect(), cut: 0.962 };
+});
 document.addEventListener("pointerdown", () => { if ($("intro").paused && !$("scene").hidden) playScene(true); });
 playScene(true);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("scene").hidden) playScene(true); });
