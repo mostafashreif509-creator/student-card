@@ -1,7 +1,7 @@
 // بيعرض صفحة الطالب زي ما هي في المتابعة، جوه برنامج الفحص بس.
 (() => {
   const box = window.parent !== window && window.parent.CHECK;
-  if (!box) { document.querySelector(".wait").textContent = "صفحة الطالب بتفتح من برنامج الفحص بس."; return; }
+  if (!box) { document.querySelector(".wait").textContent = "لا يسمح لك بالدخول"; return; }
   window.parent.CHECK = null;
 
   // البيانات وصلت خلاص للبرنامج، فالصفحة بتاخدها منه بدل ما تطلبها من السيرفر تاني.
