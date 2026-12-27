@@ -33,7 +33,7 @@ function show(id) {
   for (const x of ["login", "home", "view"]) $(x).hidden = x !== id;
   if (id !== "view") $("stage").replaceChildren();
   $("scene").hidden = id === "view";
-  if (id === "view") $("intro").pause(); else $("intro").play().catch(() => {});
+  playScene(id !== "view");
 }
 function note(text, bad) {
   show("home");
@@ -117,8 +117,17 @@ $("peek").onchange = () => { $("pin").type = $("peek").checked ? "text" : "passw
 $("search").onsubmit = (e) => { e.preventDefault(); if ($("code").value.trim()) open($("code").value); };
 $("back").onclick = () => { note(""); $("code").value = ""; $("code").focus(); };
 for (const b of document.querySelectorAll("[data-lock]")) b.onclick = () => lock();
-$("intro").onplaying = () => $("scene").classList.add("is-on");
-document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("scene").hidden) $("intro").play().catch(() => {}); });
+const playScene = (on) => on ? $("intro").play().catch(() => {}) : $("intro").pause();
+// العلامة المائية بتترسم من نفس الفيديو اللي فوق
+const ink = $("mark").getContext("2d");
+let drawn = 0;
+function mark(t) {
+  if ($("intro").paused) return;
+  if (t - drawn > 45) { drawn = t; ink.drawImage($("intro"), 0, 0, 640, 360); }
+  requestAnimationFrame(mark);
+}
+$("intro").onplaying = () => { $("scene").classList.add("is-on"); requestAnimationFrame(mark); };
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("scene").hidden) playScene(true); });
 
 // الكاميرا: الصورة بتتقري على الجهاز نفسه ومبتتبعتش لأي مكان.
 let stream = null, scanning = 0;
